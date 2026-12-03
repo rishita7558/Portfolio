@@ -98,8 +98,11 @@
     <div class="nav-overlay" id="navOverlay"></div>
 
     <main id="main-content">
-        <!-- ===== HERO SECTION ===== -->
-        <section class="home" id="home">
+        <!-- ===== HERO & LIQUID WAVE REVEAL STAGE ===== -->
+        <div class="wave-scroll-track" id="waveScrollTrack">
+            <div class="wave-sticky-stage" id="waveStickyStage">
+                <!-- ===== HERO SECTION ===== -->
+                <section class="home" id="home">
             <div class="home-container">
                 <div class="home-content">
                     <div class="hero-status-badge reveal">
@@ -180,109 +183,129 @@
                 </div>
             </div>
         </section>
-
-        <!-- ===== QUICK HIGHLIGHTS ===== -->
-        <section class="quick-highlights" id="highlights">
-            <div class="highlights-grid reveal">
-                <!-- Highlight 1: Academic Background -->
-                <div class="highlight-card">
-                    <div class="highlight-header">
-                        <div class="highlight-icon">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <span class="highlight-kicker">Undergraduate Background</span>
-                    </div>
-                    <div class="highlight-body">
-                        <h3>IIIT Dharwad &bull; B.Tech CSE</h3>
-                        <p><strong>9.68 CGPA</strong> &mdash; Rigorous foundations in Data Structures, Algorithms,
-                            Software Engineering, and Machine Learning.</p>
-                    </div>
-                    <div class="highlight-footer">
-                        <span class="highlight-pill"><i class="fa-solid fa-award"></i> Academic Top Performer</span>
-                    </div>
-                </div>
-
-                <!-- Highlight 2: Major Projects -->
-                <div class="highlight-card">
-                    <div class="highlight-header">
-                        <div class="highlight-icon">
-                            <i class="fa-solid fa-code-branch"></i>
-                        </div>
-                        <span class="highlight-kicker">Major Projects</span>
-                        <span class="highlight-stat-pill">6+ Systems</span>
-                    </div>
-                    <div class="highlight-body">
-                        <h3>Full-Stack &amp; AI Engineering</h3>
-                        <p>Architected RAG-based virtual classrooms, real-time financial NLP streaming, and
-                            constraint-based scheduling engines.</p>
-                    </div>
-                    <div class="highlight-footer">
-                        <span class="highlight-pill"><i class="fa-solid fa-layer-group"></i> Microservices &amp;
-                            RAG</span>
-                    </div>
-                </div>
-
-                <!-- Highlight 3: Research Interests -->
-                <div class="highlight-card">
-                    <div class="highlight-header">
-                        <div class="highlight-icon">
-                            <i class="fa-solid fa-microscope"></i>
-                        </div>
-                        <span class="highlight-kicker">Research Focus</span>
-                    </div>
-                    <div class="highlight-body">
-                        <h3>Explainable AI &amp; NLP</h3>
-                        <p>Neuro-symbolic machine learning for Federal Reserve rate prediction, with interpretable
-                            decision models. Multilingual transformer-based framework for social media polarization
-                            detection.</p>
-                    </div>
-                    <div class="highlight-footer">
-                        <span class="highlight-pill"><i class="fa-solid fa-flask"></i> Applied ML , NLP &amp;
-                            Explainable AI</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== ABOUT SECTION ===== -->
-        <section class="about" id="about">
-            <div class="section-header reveal">
-                <p class="section-subtitle">Get to know me</p>
-                <h2 class="section-title">About <span>Me</span></h2>
             </div>
 
-            <div class="about-content">
-                <div class="about-text reveal">
-                    <h3>CS Undergraduate &amp; Aspiring Developer</h3>
-                    <p>I'm a B.Tech Computer Science student at the <strong>Indian Institute of Information Technology,
-                            Dharwad</strong> with a CGPA of 9.68. I enjoy turning complex problems into elegant,
-                        user-friendly digital solutions.</p>
-                    <p>As an App Developer Intern at <strong>IDRP (IIIT Dharwad Research Park)</strong>, I built a
-                        mobile application for relapse prevention using Dart, Flutter, and MongoDB — integrating
-                        psycho-social intervention features for real-world healthcare impact.</p>
+            <!-- ===== WAVE REVEAL LAYER (ABOUT SECTION) ===== -->
+            <div class="wave-reveal-layer" id="waveRevealLayer">
+                <svg class="wave-svg" id="waveSvg" viewBox="0 0 1440 120" preserveAspectRatio="none"
+                    aria-hidden="true">
+                    <path class="wave-back-path" id="waveBackPath"
+                        d="M 0 120 C 160 120, 320 120, 480 120 C 640 120, 800 120, 960 120 C 1120 120, 1280 120, 1440 120 L 1440 120 L 0 120 Z">
+                    </path>
+                    <path class="wave-path" id="wavePath"
+                        d="M 0 120 C 160 120, 320 120, 480 120 C 640 120, 800 120, 960 120 C 1120 120, 1280 120, 1440 120 L 1440 120 L 0 120 Z">
+                    </path>
+                    <path class="wave-crest" id="waveCrest"
+                        d="M 0 120 C 160 120, 320 120, 480 120 C 640 120, 800 120, 960 120 C 1120 120, 1280 120, 1440 120">
+                    </path>
+                </svg>
 
-                    <div class="about-stats">
-                        <div class="stat-item">
-                            <div class="stat-number">4+</div>
-                            <div class="stat-label">Projects</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number">9.68</div>
-                            <div class="stat-label">CGPA</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number">2+</div>
-                            <div class="stat-label">Internships</div>
+                <!-- ===== ABOUT SECTION ===== -->
+                <section class="about" id="about">
+                    <div class="section-header reveal">
+                        <p class="section-subtitle">Get to know me</p>
+                        <h2 class="section-title">About <span>Me</span></h2>
+                    </div>
+
+                    <div class="about-content">
+                        <div class="about-text reveal">
+                            <h3>CS Undergraduate &amp; Aspiring Developer</h3>
+                            <p>I'm a B.Tech Computer Science student at the <strong>Indian Institute of Information Technology,
+                                    Dharwad</strong> with a CGPA of 9.68. I enjoy turning complex problems into elegant,
+                                user-friendly digital solutions.</p>
+                            <p>As an App Developer Intern at <strong>IDRP (IIIT Dharwad Research Park)</strong>, I built a
+                                mobile application for relapse prevention using Dart, Flutter, and MongoDB — integrating
+                                psycho-social intervention features for real-world healthcare impact.</p>
+
+                            <div class="about-stats">
+                                <div class="stat-item">
+                                    <div class="stat-number">4+</div>
+                                    <div class="stat-label">Projects</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">9.68</div>
+                                    <div class="stat-label">CGPA</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">2+</div>
+                                    <div class="stat-label">Internships</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <a href="./Saladi_Rishita_Resume.pdf" download="Rishita_Saladi_Resume.pdf" class="btn-primary"
-                        id="downloadCVAbout">
-                        <i class="fa-solid fa-download"></i> Download Resume
-                    </a>
-                </div>
+                    <!-- ===== QUICK HIGHLIGHTS (BEFORE DOWNLOAD RESUME) ===== -->
+                    <div class="about-highlights reveal" id="highlights">
+                        <div class="highlights-grid">
+                            <!-- Highlight 1: Academic Background -->
+                            <div class="highlight-card">
+                                <div class="highlight-header">
+                                    <div class="highlight-icon">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                    </div>
+                                    <span class="highlight-kicker">Undergraduate Background</span>
+                                </div>
+                                <div class="highlight-body">
+                                    <h3>IIIT Dharwad &bull; B.Tech CSE</h3>
+                                    <p><strong>9.68 CGPA</strong> &mdash; Rigorous foundations in Data Structures, Algorithms,
+                                        Software Engineering, and Machine Learning.</p>
+                                </div>
+                                <div class="highlight-footer">
+                                    <span class="highlight-pill"><i class="fa-solid fa-award"></i> Academic Top Performer</span>
+                                </div>
+                            </div>
+
+                            <!-- Highlight 2: Major Projects -->
+                            <div class="highlight-card">
+                                <div class="highlight-header">
+                                    <div class="highlight-icon">
+                                        <i class="fa-solid fa-code-branch"></i>
+                                    </div>
+                                    <span class="highlight-kicker">Major Projects</span>
+                                    <span class="highlight-stat-pill">6+ Systems</span>
+                                </div>
+                                <div class="highlight-body">
+                                    <h3>Full-Stack &amp; AI Engineering</h3>
+                                    <p>Architected RAG-based virtual classrooms, real-time financial NLP streaming, and
+                                        constraint-based scheduling engines.</p>
+                                </div>
+                                <div class="highlight-footer">
+                                    <span class="highlight-pill"><i class="fa-solid fa-layer-group"></i> Microservices &amp;
+                                        RAG</span>
+                                </div>
+                            </div>
+
+                            <!-- Highlight 3: Research Interests -->
+                            <div class="highlight-card">
+                                <div class="highlight-header">
+                                    <div class="highlight-icon">
+                                        <i class="fa-solid fa-microscope"></i>
+                                    </div>
+                                    <span class="highlight-kicker">Research Focus</span>
+                                </div>
+                                <div class="highlight-body">
+                                    <h3>Explainable AI &amp; NLP</h3>
+                                    <p>Neuro-symbolic machine learning for Federal Reserve rate prediction, with interpretable
+                                        decision models. Multilingual transformer-based framework for social media polarization
+                                        detection.</p>
+                                </div>
+                                <div class="highlight-footer">
+                                    <span class="highlight-pill"><i class="fa-solid fa-flask"></i> Applied ML , NLP &amp;
+                                        Explainable AI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-actions reveal">
+                        <a href="./Saladi_Rishita_Resume.pdf" download="Rishita_Saladi_Resume.pdf" class="btn-primary"
+                            id="downloadCVAbout">
+                            <i class="fa-solid fa-download"></i> Download Resume
+                        </a>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
 
         <!-- ===== EXPERIENCE SECTION ===== -->
         <section class="experience" id="experience">

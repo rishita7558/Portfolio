@@ -87,24 +87,145 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ===== ACTIVE NAV LINK ON SCROLL =====
     const sections = document.querySelectorAll('section[id]');
+    const waveScrollTrack = document.getElementById('waveScrollTrack');
+    const waveStickyStage = document.getElementById('waveStickyStage');
+    const waveRevealLayer = document.getElementById('waveRevealLayer');
+    const waveSvg = document.getElementById('waveSvg');
+    const waveBackPath = document.getElementById('waveBackPath');
+    const wavePath = document.getElementById('wavePath');
+    const waveCrest = document.getElementById('waveCrest');
+    const heroSection = document.getElementById('home');
+    const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
     function activateNavOnScroll() {
-        const scrollY = window.scrollY + 100;
+        const scrollY = window.scrollY + 120;
 
         sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.offsetHeight;
             const sectionId = section.getAttribute('id');
             const navLink = navLinks.querySelector(`a[href="#${sectionId}"]`);
+            if (!navLink) return;
 
-            if (navLink && scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+            let sectionTop;
+            let sectionHeight;
+
+            if (sectionId === 'home' && waveScrollTrack && waveRevealLayer && !reducedMotionQuery.matches) {
+                sectionTop = waveScrollTrack.getBoundingClientRect().top + window.scrollY;
+                sectionHeight = waveRevealLayer.getBoundingClientRect().top + window.scrollY - sectionTop;
+            } else {
+                sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                sectionHeight = section.offsetHeight;
+            }
+
+            if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
                 navAnchors.forEach(a => a.classList.remove('active'));
                 navLink.classList.add('active');
             }
         });
     }
 
-    window.addEventListener('scroll', activateNavOnScroll);
+    // Ensure #home links always scroll cleanly to the top of the sticky track
+    document.querySelectorAll('a[href="#home"]').forEach(anchor => {
+        anchor.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: reducedMotionQuery.matches ? 'auto' : 'smooth'
+            });
+        });
+    });
+
+    // ===== LIQUID WAVE SCROLL TRANSITION ("POUR GLASS" REVEAL) =====
+    let waveTicking = false;
+
+    function updateWaveTransition() {
+        waveTicking = false;
+
+        if (!waveScrollTrack || !waveStickyStage || !waveRevealLayer || !waveSvg || !wavePath || !heroSection) {
+            return;
+        }
+
+        if (reducedMotionQuery.matches) {
+            heroSection.style.transform = '';
+            heroSection.style.opacity = '';
+            return;
+        }
+
+        const stageHeight = waveStickyStage.offsetHeight || window.innerHeight;
+        const waveHeight = waveSvg.getBoundingClientRect().height || 120;
+        const startTop = stageHeight + waveHeight;
+        const revealTop = waveRevealLayer.getBoundingClientRect().top;
+        const rawProgress = startTop > 0 ? (startTop - revealTop) / startTop : 1;
+        const progress = Math.min(1, Math.max(0, rawProgress));
+
+        // Hero subtle upward parallax & scale/opacity dampening
+        const heroTranslateY = -(progress * 42);
+        const heroScale = 1 - progress * 0.045;
+        const heroOpacity = 1 - progress * 0.45;
+        heroSection.style.transform = `translate3d(0, ${heroTranslateY.toFixed(2)}px, 0) scale(${heroScale.toFixed(4)})`;
+        heroSection.style.opacity = heroOpacity.toFixed(3);
+
+        // Smooth C1-continuous 3-segment liquid wave with harmonic slosh & (1 - progress^3) flattening
+        const baseY = 120;
+        const damp = 1 - Math.pow(progress, 3);
+        const phase = progress * Math.PI * 2.8;
+
+        function buildWaveCurve(ampScale, phaseOffset) {
+            const amp = 96 * ampScale * damp;
+            const p = phase + phaseOffset;
+            const clampY = (val) => Math.max(4, Math.min(baseY, val));
+
+            const y0 = clampY(baseY - amp * (0.48 + 0.32 * Math.sin(p) + 0.12 * Math.cos(p * 1.7)));
+            const y1 = clampY(baseY - amp * (0.52 + 0.30 * Math.sin(p + 1.55) + 0.12 * Math.cos(p * 1.7 + 0.9)));
+            const y2 = clampY(baseY - amp * (0.50 + 0.32 * Math.sin(p + 3.1) + 0.12 * Math.cos(p * 1.7 + 1.8)));
+            const y3 = clampY(baseY - amp * (0.48 + 0.32 * Math.sin(p + 4.65) + 0.12 * Math.cos(p * 1.7 + 2.7)));
+
+            const s0 = (y1 - y0) * 0.35;
+            const s1 = (y2 - y0) * 0.22;
+            const s2 = (y3 - y1) * 0.22;
+            const s3 = (y3 - y2) * 0.35;
+
+            return `M 0 ${y0.toFixed(2)} C 160 ${(y0 + s0).toFixed(2)}, 320 ${(y1 - s1).toFixed(2)}, 480 ${y1.toFixed(2)} C 640 ${(y1 + s1).toFixed(2)}, 800 ${(y2 - s2).toFixed(2)}, 960 ${y2.toFixed(2)} C 1120 ${(y2 + s2).toFixed(2)}, 1280 ${(y3 - s3).toFixed(2)}, 1440 ${y3.toFixed(2)}`;
+        }
+
+        const frontCurve = buildWaveCurve(1, 0);
+        wavePath.setAttribute('d', `${frontCurve} L 1440 120 L 0 120 Z`);
+
+        if (waveBackPath) {
+            const backCurve = buildWaveCurve(1.16, -0.85);
+            waveBackPath.setAttribute('d', `${backCurve} L 1440 120 L 0 120 Z`);
+            waveBackPath.style.opacity = (0.85 * damp).toFixed(3);
+        }
+
+        if (waveCrest) {
+            waveCrest.setAttribute('d', frontCurve);
+            waveCrest.style.opacity = (0.45 * damp).toFixed(3);
+        }
+    }
+
+    function requestWaveUpdate() {
+        if (!waveTicking) {
+            waveTicking = true;
+            window.requestAnimationFrame(updateWaveTransition);
+        }
+    }
+
+    window.addEventListener('scroll', () => {
+        activateNavOnScroll();
+        requestWaveUpdate();
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+        activateNavOnScroll();
+        requestWaveUpdate();
+    }, { passive: true });
+
+    if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', updateWaveTransition);
+    }
+
+    // Initial sync on load
+    activateNavOnScroll();
+    updateWaveTransition();
 
     // ===== SCROLL REVEAL (IntersectionObserver) =====
     const revealElements = document.querySelectorAll('.reveal');
