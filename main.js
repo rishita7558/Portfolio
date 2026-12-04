@@ -91,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const waveStickyStage = document.getElementById('waveStickyStage');
     const waveRevealLayer = document.getElementById('waveRevealLayer');
     const waveSvg = document.getElementById('waveSvg');
+    const waveFarPath = document.getElementById('waveFarPath');
     const waveBackPath = document.getElementById('waveBackPath');
     const wavePath = document.getElementById('wavePath');
     const waveCrest = document.getElementById('waveCrest');
@@ -134,24 +135,64 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ===== LIQUID WAVE SCROLL TRANSITION ("POUR GLASS" REVEAL) =====
-    let waveTicking = false;
+    // ===== LIQUID WAVE SCROLL TRANSITION ("POUR GLASS" OCEAN REVEAL) =====
+    let waveRafId = null;
+    let ambientRunning = false;
 
-    function updateWaveTransition() {
-        waveTicking = false;
+    function buildOceanWaveCurve(ampScale, scrollPhase, timePhase, damp) {
+        const baseY = 120;
+        const segments = 8;
+        const step = 1440 / segments;
+        const dx = step / 3;
+        const amp = 104 * ampScale * damp;
+        const pts = [];
+
+        for (let i = 0; i <= segments; i++) {
+            const u = i / segments;
+            // Trochoidal shaping: sharper peaked crests and broader, calmer troughs
+            const primary = Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * 2.4 + scrollPhase + timePhase), 1.55);
+            const crossSwell = Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * 4.3 - scrollPhase * 0.75 + timePhase * 1.35), 1.4);
+            const ripple = 0.5 + 0.5 * Math.sin(u * Math.PI * 7.1 + scrollPhase * 1.3 - timePhase * 1.8);
+            const combined = 0.58 * primary + 0.28 * crossSwell + 0.14 * ripple;
+
+            const y = Math.max(4, Math.min(baseY, baseY - amp * combined));
+            pts.push(y);
+        }
+
+        const slopes = pts.map((_, i) => {
+            if (i === 0) return (pts[1] - pts[0]) * 0.32;
+            if (i === segments) return (pts[segments] - pts[segments - 1]) * 0.32;
+            return (pts[i + 1] - pts[i - 1]) * 0.18;
+        });
+
+        let d = `M 0 ${pts[0].toFixed(2)}`;
+        for (let i = 0; i < segments; i++) {
+            const x0 = i * step;
+            const x1 = (i + 1) * step;
+            const cp1y = pts[i] + slopes[i];
+            const cp2y = pts[i + 1] - slopes[i + 1];
+            d += ` C ${(x0 + dx).toFixed(1)} ${cp1y.toFixed(2)}, ${(x1 - dx).toFixed(1)} ${cp2y.toFixed(2)}, ${x1} ${pts[i + 1].toFixed(2)}`;
+        }
+        return d;
+    }
+
+    function updateWaveTransition(now) {
+        waveRafId = null;
 
         if (!waveScrollTrack || !waveStickyStage || !waveRevealLayer || !waveSvg || !wavePath || !heroSection) {
+            ambientRunning = false;
             return;
         }
 
         if (reducedMotionQuery.matches) {
             heroSection.style.transform = '';
             heroSection.style.opacity = '';
+            ambientRunning = false;
             return;
         }
 
         const stageHeight = waveStickyStage.offsetHeight || window.innerHeight;
-        const waveHeight = waveSvg.getBoundingClientRect().height || 120;
+        const waveHeight = waveSvg.getBoundingClientRect().height || 150;
         const startTop = stageHeight + waveHeight;
         const revealTop = waveRevealLayer.getBoundingClientRect().top;
         const rawProgress = startTop > 0 ? (startTop - revealTop) / startTop : 1;
@@ -164,48 +205,43 @@ document.addEventListener('DOMContentLoaded', () => {
         heroSection.style.transform = `translate3d(0, ${heroTranslateY.toFixed(2)}px, 0) scale(${heroScale.toFixed(4)})`;
         heroSection.style.opacity = heroOpacity.toFixed(3);
 
-        // Smooth C1-continuous 3-segment liquid wave with harmonic slosh & (1 - progress^3) flattening
-        const baseY = 120;
+        // Ocean swells with (1 - progress^3) amplitude flattening
         const damp = 1 - Math.pow(progress, 3);
-        const phase = progress * Math.PI * 2.8;
+        const scrollPhase = progress * Math.PI * 2.8;
+        const timePhase = (typeof now === 'number' ? now : performance.now()) * 0.0014;
 
-        function buildWaveCurve(ampScale, phaseOffset) {
-            const amp = 96 * ampScale * damp;
-            const p = phase + phaseOffset;
-            const clampY = (val) => Math.max(4, Math.min(baseY, val));
-
-            const y0 = clampY(baseY - amp * (0.48 + 0.32 * Math.sin(p) + 0.12 * Math.cos(p * 1.7)));
-            const y1 = clampY(baseY - amp * (0.52 + 0.30 * Math.sin(p + 1.55) + 0.12 * Math.cos(p * 1.7 + 0.9)));
-            const y2 = clampY(baseY - amp * (0.50 + 0.32 * Math.sin(p + 3.1) + 0.12 * Math.cos(p * 1.7 + 1.8)));
-            const y3 = clampY(baseY - amp * (0.48 + 0.32 * Math.sin(p + 4.65) + 0.12 * Math.cos(p * 1.7 + 2.7)));
-
-            const s0 = (y1 - y0) * 0.35;
-            const s1 = (y2 - y0) * 0.22;
-            const s2 = (y3 - y1) * 0.22;
-            const s3 = (y3 - y2) * 0.35;
-
-            return `M 0 ${y0.toFixed(2)} C 160 ${(y0 + s0).toFixed(2)}, 320 ${(y1 - s1).toFixed(2)}, 480 ${y1.toFixed(2)} C 640 ${(y1 + s1).toFixed(2)}, 800 ${(y2 - s2).toFixed(2)}, 960 ${y2.toFixed(2)} C 1120 ${(y2 + s2).toFixed(2)}, 1280 ${(y3 - s3).toFixed(2)}, 1440 ${y3.toFixed(2)}`;
-        }
-
-        const frontCurve = buildWaveCurve(1, 0);
+        const frontCurve = buildOceanWaveCurve(0.92, scrollPhase, timePhase, damp);
         wavePath.setAttribute('d', `${frontCurve} L 1440 120 L 0 120 Z`);
 
         if (waveBackPath) {
-            const backCurve = buildWaveCurve(1.16, -0.85);
+            const backCurve = buildOceanWaveCurve(1.06, scrollPhase - 1.05, -timePhase * 0.85, damp);
             waveBackPath.setAttribute('d', `${backCurve} L 1440 120 L 0 120 Z`);
             waveBackPath.style.opacity = (0.85 * damp).toFixed(3);
         }
 
+        if (waveFarPath) {
+            const farCurve = buildOceanWaveCurve(1.18, scrollPhase + 1.4, timePhase * 0.6, damp);
+            waveFarPath.setAttribute('d', `${farCurve} L 1440 120 L 0 120 Z`);
+            waveFarPath.style.opacity = (0.45 * damp).toFixed(3);
+        }
+
         if (waveCrest) {
             waveCrest.setAttribute('d', frontCurve);
-            waveCrest.style.opacity = (0.45 * damp).toFixed(3);
+            waveCrest.style.opacity = (0.5 * damp).toFixed(3);
+        }
+
+        // Gentle ambient ocean roll while mid-transition; stops at rest (0 or 1)
+        if (progress > 0 && progress < 1) {
+            ambientRunning = true;
+            waveRafId = window.requestAnimationFrame(updateWaveTransition);
+        } else {
+            ambientRunning = false;
         }
     }
 
     function requestWaveUpdate() {
-        if (!waveTicking) {
-            waveTicking = true;
-            window.requestAnimationFrame(updateWaveTransition);
+        if (!waveRafId && !ambientRunning) {
+            waveRafId = window.requestAnimationFrame(updateWaveTransition);
         }
     }
 

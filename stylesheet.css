@@ -349,6 +349,12 @@ ul {
   z-index: 6;
 }
 
+.wave-far-path {
+  fill: var(--border-color);
+  opacity: 0.45;
+  transition: fill var(--transition-theme);
+}
+
 .wave-back-path {
   fill: var(--bg-surface);
   opacity: 0.85;
@@ -363,9 +369,9 @@ ul {
 .wave-crest {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.75;
+  stroke-width: 1.85;
   stroke-linecap: round;
-  opacity: 0.45;
+  opacity: 0.5;
   transition: stroke var(--transition-theme);
 }
 
