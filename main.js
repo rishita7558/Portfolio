@@ -280,6 +280,212 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revealElements.forEach(el => revealObserver.observe(el));
 
+    // ===== PROJECTS DATA & SHOW MORE / SHOW LESS =====
+    const INITIAL_VISIBLE_PROJECTS = 6;
+    const DEFAULT_GITHUB_URL = 'https://github.com/rishita7558';
+
+    const projectsData = [
+        {
+            title: 'Meterline – LLM Cost Optimizer',
+            description: 'A no-login LLM API cost auditing platform that analyzes production workloads and identifies potential savings across multiple model providers. Features deterministic cost calculations, model downgrade recommendations, prompt caching, batch pricing analysis, complexity-based routing, and shareable cost reports.',
+            tags: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Groq', 'Zod', 'Vercel'],
+            githubUrl: 'https://github.com/rishita7558/LLM-Cost-Optimizer',
+            demoUrl: 'https://llm-cost-optimizer-wine.vercel.app/'
+        },
+        {
+            title: 'Agentic Virtual Classroom',
+            description: 'An AI-driven academic platform built on a three-server microservices architecture, featuring RAG-powered course assistance, conversational memory, adaptive teaching, and hybrid LLM inference with cloud and local AI models.',
+            tags: ['React.js', 'Node.js', 'MongoDB', 'FAISS', 'Groq', 'HuggingFace', 'Ollama'],
+            githubUrl: 'https://github.com/rishita7558/Project-Eval-Tool'
+        },
+        {
+            title: 'FinSense - Financial Conversation Intelligence',
+            description: 'An AI-powered financial conversation analysis platform supporting batch audio processing and real-time speech streaming. Leverages Whisper-based transcription, NLP-driven insight extraction, and WebSocket-powered updates to identify topics, intent, sentiment, risks, and financial entities, with persistent conversation history.',
+            tags: ['Python', 'FastAPI', 'Streamlit', 'WebSockets', 'MongoDB', 'Redis', 'Docker', 'OpenAI Whisper Large V3'],
+            githubUrl: 'https://github.com/rishita7558'
+        },
+        {
+            title: 'StudySync',
+            description: 'A gamified, AI-powered student productivity platform featuring intelligent study planning, syllabus extraction using Google Gemini, personalized learning analytics, RPG-style progression, and real-time collaborative study rooms. Includes burnout prediction, subject mastery visualizations, and social accountability features.',
+            tags: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'MongoDB', 'Gemini', 'Socket.io', 'Recharts'],
+            githubUrl: 'https://github.com/rishita7558/StudySync'
+        },
+        {
+            title: 'Multilingual Polarization Detection',
+            description: 'A multilingual framework for online polarization detection using transformer embeddings with multi-label classification and threshold calibration.',
+            tags: ['XLM-RoBERTa', 'MiniLM', 'Scikit-learn', 'HuggingFace'],
+            githubUrl: 'https://github.com/rishita7558/multilingual-polarization-detection'
+        },
+        {
+            title: 'BugBounty Arena',
+            description: 'An interactive coding security and debugging sandbox where users identify and fix vulnerabilities, concurrency issues, and DSA edge cases across 9 programming languages. Features AI-generated challenges, isolated code execution, automated evaluation, and privacy-focused browser-side persistence.',
+            tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Vite', 'TypeScript', 'Node.js', 'Express', 'Dexie.js', 'IndexedDB'],
+            githubUrl: 'https://github.com/rishita7558/BugBounty'
+        },
+        {
+            title: 'Project AetherHUD',
+            description: 'A real-time hand gesture recognition system that enables system-wide Windows desktop control through computer vision. Combines MediaPipe hand tracking, adaptive cursor smoothing, finite-state gesture recognition, and native OS controls with an interactive sci-fi HUD overlay for mouse navigation, scrolling, media control, and system interactions.',
+            tags: ['Python', 'MediaPipe', 'PyQt6', 'PyAutoGUI', 'Pycaw', 'Win32 API', 'NumPy'],
+            githubUrl: 'https://github.com/rishita7558/aetherHUD'
+        },
+        {
+            title: 'US Macro & CBSI Time Series Forecasting',
+            description: 'An end-to-end time-series forecasting pipeline combining US macroeconomic indicators with a Google Trends-derived sentiment index (CBSI). Implements data preprocessing, cubic-spline interpolation, stationarity analysis, and comparative forecasting using statistical, machine learning, and deep learning models to predict short-term interest rates.',
+            tags: ['Python', 'Pandas', 'NumPy', 'SciPy', 'Statsmodels', 'XGBoost', 'Scikit-learn', 'PyTorch', 'Jupyter'],
+            githubUrl: 'https://github.com/rishita7558/Central-Bank-Interest-Rate-Policy-Prediction'
+        },
+        {
+            title: 'SecureVault',
+            description: 'A terminal-based credential management system built in modern C++14, featuring master-password authentication, encrypted local vault storage, password generation, credential search, and backup and restore functionality. Implements modular architecture, RAII, atomic file persistence, and automatic session lockout.',
+            tags: ['C++14', 'STL', 'CMake', 'OOP', 'File I/O', 'Unit Testing'],
+            githubUrl: 'https://github.com/rishita7558/SecureVault'
+        },
+        {
+            title: 'US Macro & Sentiment Forecasting',
+            description: 'An end-to-end time-series forecasting pipeline combining US macroeconomic indicators with a Google Trends-derived Central Bank Sentiment Index (CBSI), comparing statistical, machine learning, and deep learning models to forecast short-term interest rates.',
+            tags: ['Python', 'PyTorch', 'SciPy', 'Pandas'],
+            githubUrl: 'https://github.com/rishita7558/Central-Bank-Interest-Rate-Policy-Prediction'
+        },
+        {
+            title: 'Exam Seating Arrangement',
+            description: 'A full-stack seating allocation system with constraint-based seat allocation, CSV preprocessing, and automated Excel seating plans with room layouts.',
+            tags: ['React.js', 'FastAPI', 'Python', 'Tailwind'],
+            githubUrl: 'https://github.com/rishita7558/Seating-Arrangement'
+        },
+        {
+            title: 'Automated Timetable Generator',
+            description: 'A CSV-driven academic timetable generation system with intelligent course scheduling, classroom allocation, and Flask-based visualization with Excel export.',
+            tags: ['Python', 'Flask', 'JavaScript', 'HTML/CSS'],
+            githubUrl: 'https://github.com/rishita7558/timetable-generator-Logic-Beyond'
+        }
+    ];
+
+    const projectsGrid = document.getElementById('projectsGrid');
+    const projectsToggleWrapper = document.getElementById('projectsToggleWrapper');
+    const projectsToggleBtn = document.getElementById('projectsToggleBtn');
+    let showAllProjects = false;
+
+    function createProjectCard(project) {
+        const card = document.createElement('div');
+        card.className = 'project-card reveal';
+
+        const header = document.createElement('div');
+        header.className = 'project-card-header';
+
+        const folderIcon = document.createElement('i');
+        folderIcon.className = 'fa-solid fa-folder-open folder-icon';
+
+        const links = document.createElement('div');
+        links.className = 'project-card-links';
+
+        const githubLink = document.createElement('a');
+        githubLink.href = project.githubUrl || DEFAULT_GITHUB_URL;
+        githubLink.target = '_blank';
+        githubLink.rel = 'noopener noreferrer';
+        githubLink.setAttribute('aria-label', `${project.title} GitHub repository`);
+        githubLink.title = project.githubUrl ? 'View Repository' : 'GitHub Profile';
+        githubLink.innerHTML = '<i class="fa-brands fa-github"></i>';
+        links.appendChild(githubLink);
+
+        if (project.demoUrl) {
+            const demoLink = document.createElement('a');
+            demoLink.href = project.demoUrl;
+            demoLink.target = '_blank';
+            demoLink.rel = 'noopener noreferrer';
+            demoLink.setAttribute('aria-label', `${project.title} live demo`);
+            demoLink.title = 'Live Demo';
+            demoLink.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i>';
+            links.appendChild(demoLink);
+        }
+
+        header.appendChild(folderIcon);
+        header.appendChild(links);
+
+        const body = document.createElement('div');
+        body.className = 'project-card-body';
+
+        const title = document.createElement('h3');
+        title.textContent = project.title;
+
+        const description = document.createElement('p');
+        description.textContent = project.description;
+
+        const tags = document.createElement('div');
+        tags.className = 'project-card-tags';
+        project.tags.forEach(tagText => {
+            const tag = document.createElement('span');
+            tag.textContent = tagText;
+            tags.appendChild(tag);
+        });
+
+        body.appendChild(title);
+        body.appendChild(description);
+        body.appendChild(tags);
+
+        card.appendChild(header);
+        card.appendChild(body);
+        return card;
+    }
+
+    function updateToggleButton() {
+        if (!projectsToggleWrapper || !projectsToggleBtn) return;
+
+        if (projectsData.length <= INITIAL_VISIBLE_PROJECTS) {
+            projectsToggleWrapper.hidden = true;
+            return;
+        }
+
+        projectsToggleWrapper.hidden = false;
+        projectsToggleBtn.setAttribute('aria-expanded', String(showAllProjects));
+        const label = projectsToggleBtn.querySelector('.toggle-label');
+        if (label) {
+            label.textContent = showAllProjects ? 'Show Less' : 'Show More';
+        }
+    }
+
+    function renderInitialProjects() {
+        if (!projectsGrid) return;
+        projectsGrid.innerHTML = '';
+        const initialProjects = projectsData.slice(0, INITIAL_VISIBLE_PROJECTS);
+        initialProjects.forEach(project => {
+            const card = createProjectCard(project);
+            projectsGrid.appendChild(card);
+            revealObserver.observe(card);
+        });
+        updateToggleButton();
+    }
+
+    if (projectsGrid) {
+        renderInitialProjects();
+    }
+
+    if (projectsToggleBtn && projectsGrid) {
+        projectsToggleBtn.addEventListener('click', () => {
+            showAllProjects = !showAllProjects;
+
+            if (showAllProjects) {
+                const extraProjects = projectsData.slice(INITIAL_VISIBLE_PROJECTS);
+                extraProjects.forEach(project => {
+                    const card = createProjectCard(project);
+                    projectsGrid.appendChild(card);
+                    window.requestAnimationFrame(() => {
+                        card.classList.add('active');
+                    });
+                });
+            } else {
+                while (projectsGrid.children.length > INITIAL_VISIBLE_PROJECTS) {
+                    projectsGrid.removeChild(projectsGrid.lastElementChild);
+                }
+                projectsToggleBtn.scrollIntoView({
+                    behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+                    block: 'nearest'
+                });
+            }
+
+            updateToggleButton();
+        });
+    }
+
     // ===== HEADER SCROLL EFFECT =====
     const header = document.getElementById('header');
 
@@ -302,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
 
         const formData = {
-            access_key: "96b7c0d0-5475-40d1-985c-e97d308b209e", 
+            access_key: "96b7c0d0-5475-40d1-985c-e97d308b209e",
             name: document.getElementById('contactName').value,
             email: document.getElementById('contactEmail').value,
             subject: document.getElementById('contactSubject').value,
@@ -317,21 +523,21 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             body: JSON.stringify(formData)
         })
-        .then(async (response) => {
-            if (response.status === 200) {
-                showToast('Message sent successfully! I\'ll get back to you soon. ✨');
-                contactForm.reset();
-            } else {
-                showToast('Failed to send message. Please try again later.');
-            }
-        })
-        .catch(error => {
-            showToast('Something went wrong. Please check your connection.');
-        })
-        .finally(() => {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
-        });
+            .then(async (response) => {
+                if (response.status === 200) {
+                    showToast('Message sent successfully! I\'ll get back to you soon. ✨');
+                    contactForm.reset();
+                } else {
+                    showToast('Failed to send message. Please try again later.');
+                }
+            })
+            .catch(error => {
+                showToast('Something went wrong. Please check your connection.');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
+            });
     });
 
     // ===== TOAST NOTIFICATION =====

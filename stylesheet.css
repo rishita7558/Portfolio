@@ -1377,8 +1377,25 @@ ul {
   background: var(--bg-hover);
 }
 
+.projects-toggle-wrapper {
+  margin-top: 36px;
+  text-align: center;
+}
+
+.projects-toggle-wrapper[hidden] {
+  display: none;
+}
+
+.projects-toggle-btn i {
+  transition: transform var(--transition-base);
+}
+
+.projects-toggle-btn[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
 .projects-archive-footer {
-  margin-top: 48px;
+  margin-top: 28px;
   text-align: center;
 }
 
