@@ -343,12 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
             githubUrl: 'https://github.com/rishita7558/SecureVault'
         },
         {
-            title: 'US Macro & Sentiment Forecasting',
-            description: 'An end-to-end time-series forecasting pipeline combining US macroeconomic indicators with a Google Trends-derived Central Bank Sentiment Index (CBSI), comparing statistical, machine learning, and deep learning models to forecast short-term interest rates.',
-            tags: ['Python', 'PyTorch', 'SciPy', 'Pandas'],
-            githubUrl: 'https://github.com/rishita7558/Central-Bank-Interest-Rate-Policy-Prediction'
-        },
-        {
             title: 'Exam Seating Arrangement',
             description: 'A full-stack seating allocation system with constraint-based seat allocation, CSV preprocessing, and automated Excel seating plans with room layouts.',
             tags: ['React.js', 'FastAPI', 'Python', 'Tailwind'],
