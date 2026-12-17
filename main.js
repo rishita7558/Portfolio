@@ -302,7 +302,8 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'FinSense - Financial Conversation Intelligence',
             description: 'An AI-powered financial conversation analysis platform supporting batch audio processing and real-time speech streaming. Leverages Whisper-based transcription, NLP-driven insight extraction, and WebSocket-powered updates to identify topics, intent, sentiment, risks, and financial entities, with persistent conversation history.',
             tags: ['Python', 'FastAPI', 'Streamlit', 'WebSockets', 'MongoDB', 'Redis', 'Docker', 'OpenAI Whisper Large V3'],
-            githubUrl: 'https://github.com/rishita7558'
+            githubUrl: 'https://github.com/rishita7558',
+            demoUrl: 'https://finsense-frontend.onrender.com'
         },
         {
             title: 'StudySync',
@@ -320,7 +321,8 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'BugBounty Arena',
             description: 'An interactive coding security and debugging sandbox where users identify and fix vulnerabilities, concurrency issues, and DSA edge cases across 9 programming languages. Features AI-generated challenges, isolated code execution, automated evaluation, and privacy-focused browser-side persistence.',
             tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Vite', 'TypeScript', 'Node.js', 'Express', 'Dexie.js', 'IndexedDB'],
-            githubUrl: 'https://github.com/rishita7558/BugBounty'
+            githubUrl: 'https://github.com/rishita7558/BugBounty',
+            demoUrl: 'https://bugbounty-arena-ks8v.onrender.com'
         },
         {
             title: 'Project AetherHUD',
@@ -350,7 +352,8 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Exam Seating Arrangement',
             description: 'A full-stack seating allocation system with constraint-based seat allocation, CSV preprocessing, and automated Excel seating plans with room layouts.',
             tags: ['React.js', 'FastAPI', 'Python', 'Tailwind'],
-            githubUrl: 'https://github.com/rishita7558/Seating-Arrangement'
+            githubUrl: 'https://github.com/rishita7558/Seating-Arrangement',
+            demoUrl: 'https://seating-arrangement-3415.onrender.com'
         },
         {
             title: 'Automated Timetable Generator',
